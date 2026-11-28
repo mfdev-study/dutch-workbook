@@ -106,3 +106,33 @@ def test_import_v1_refuses_second_run(v1):
     with pytest.raises(CommandError):
         call_command("import_v1", str(v1))
     assert User.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_import_v1_merge_and_skip(v1):
+    db = sqlite3.connect(v1)
+    db.execute(
+        "INSERT INTO accounts_customuser VALUES (4, 'x', NULL, 0, 'spam', '', '', '', 0, 1,"
+        " '2026-04-01 10:00:00')"
+    )
+    db.execute(
+        "INSERT INTO words_flashcard VALUES (2, 2, '2026-05-03 10:00:00', 2.5, '2026-04-01',"
+        " 3, 2, '2026-05-06 10:00:00')"
+    )
+    db.execute("INSERT INTO progress_dailyactivity VALUES (3, '2026-05-01', 1, 0, 0, 0, 0, 3)")
+    db.execute("INSERT INTO progress_dailyactivity VALUES (4, '2026-05-03', 1, 0, 0, 0, 0, 3)")
+    db.commit()
+
+    call_command("import_v1", str(v1), "--merge", "bob=ann", "--skip", "spam")
+
+    assert list(User.objects.values_list("username", flat=True)) == ["ann"]
+    ann = User.objects.get(username="ann")
+    assert ann.words.get(term="lopen").cards.filter(state=2).count() == 2
+    days = sorted(r.reviewed_at.day for r in ReviewLog.objects.filter(user=ann))
+    assert days == [1, 3]
+
+
+@pytest.mark.django_db
+def test_import_v1_unknown_user(v1):
+    with pytest.raises(CommandError):
+        call_command("import_v1", str(v1), "--merge", "nobody=ann")
