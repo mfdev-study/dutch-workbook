@@ -60,9 +60,12 @@ jobs:
           uv run python manage.py collectstatic --noinput
           chown -R dutchapp:dutchapp /opt/dutchworkbook
           chmod 600 .env
-          install -m 644 deploy/*.service /etc/systemd/system/
+          install -m 644 deploy/*.service deploy/*.timer /etc/systemd/system/
+          # v1 ran jobs from a 15 s timer; v2 jobs is a long-running service.
+          systemctl disable --now dutchworkbook-jobs.timer 2>/dev/null || true
+          rm -f /etc/systemd/system/dutchworkbook-jobs.timer
           systemctl daemon-reload
-          systemctl enable dutchworkbook dutchworkbook-jobs dutchworkbook-ai
+          systemctl enable dutchworkbook dutchworkbook-jobs dutchworkbook-ai dutchworkbook-backup.timer
           systemctl restart dutchworkbook dutchworkbook-ai dutchworkbook-jobs
           systemctl is-active dutchworkbook dutchworkbook-ai dutchworkbook-jobs
           SCRIPT

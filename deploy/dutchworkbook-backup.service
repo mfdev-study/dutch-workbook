@@ -1,0 +1,14 @@
+[Unit]
+Description=Back up Dutch Workbook SQLite database (local copies + Dropbox)
+After=network.target
+
+[Service]
+Type=oneshot
+User=dutchapp
+Group=dutchapp
+WorkingDirectory=/opt/dutchworkbook
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=DW_DB_PATH=/opt/dutchworkbook/data/db.sqlite3
+# Keeps the last 30 snapshots on the server; the Dropbox script snapshots with the SQLite backup API too.
+ExecStart=/opt/dutchworkbook/.venv/bin/python manage.py backup_db /opt/dutchworkbook/data/backups --keep 30
+ExecStart=/opt/dropbox-backup-tui/.venv/bin/python /opt/dropbox-backup-tui/scripts/backup_dutchworkbook.py
