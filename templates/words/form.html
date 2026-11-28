@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block head_title %}{% if word.pk %}{{ word.dutch }}{% else %}{% translate "New word" %}{% endif %}{% endblock %}
+{% block head_title %}{% if word.pk %}{{ word.term }}{% else %}{% translate "New word" %}{% endif %}{% endblock %}
 {% block content %}
   <a href="{% url 'word_list' %}" class="text-sm text-zinc-400 hover:text-zinc-100">← {% translate "Words" %}</a>
-  <h1 class="mt-2 text-2xl font-semibold tracking-tight">{% if word.pk %}{{ word.dutch }}{% else %}{% translate "New word" %}{% endif %}</h1>
+  <h1 class="mt-2 text-2xl font-semibold tracking-tight">{% if word.pk %}{{ word.term }}{% else %}{% translate "New word" %}{% endif %}</h1>
 
   <form method="post" class="mt-6 space-y-4" x-data="{ pos: '{{ form.part_of_speech.value|default:'' }}' }">
     {% csrf_token %}
     {% for field in form %}
       <label class="block"
-        {% if field.name == "article" or field.name == "plural" %}x-show="pos === 'noun'"{% endif %}
-        {% if field.name == "past" or field.name == "perfect" %}x-show="pos === 'verb'"{% endif %}>
+        {% if field.name == "article" or field.name == "plural" or field.name == "gender" %}x-show="pos === 'noun'"{% endif %}
+        {% if field.name == "past" or field.name == "perfect" or field.name == "aspect_pair" %}x-show="pos === 'verb'"{% endif %}>
         <span class="text-sm text-zinc-300">{{ field.label }}</span>
         {% if field.name == "part_of_speech" %}
           <select name="{{ field.html_name }}" id="{{ field.auto_id }}" class="field" x-model="pos">
@@ -28,7 +28,7 @@
       {% for ex in examples %}
         <div class="space-y-2 rounded-xl border border-zinc-800 p-3">
           {{ ex.id }}
-          <label class="block"><span class="text-xs text-zinc-400">{% translate "Dutch" %}</span>{{ ex.dutch }}</label>
+          <label class="block"><span class="text-xs text-zinc-400">{% translate "Sentence" %}</span>{{ ex.text }}</label>
           <label class="block"><span class="text-xs text-zinc-400">{% translate "Translation" %}</span>{{ ex.translation }}</label>
           {% if ex.instance.pk %}<label class="flex items-center gap-2 text-sm text-zinc-400">{{ ex.DELETE }} {% translate "Remove" %}</label>{% endif %}
           {% for error in ex.non_field_errors %}<span class="block text-sm text-red-400">{{ error }}</span>{% endfor %}

@@ -5,7 +5,7 @@
       <li>
         <a href="{% url 'word_edit' word.pk %}" class="flex items-baseline justify-between gap-4 px-4 py-3 hover:bg-zinc-900 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400">
           <span class="min-w-0">
-            <span class="font-medium">{% if word.article %}<span class="text-zinc-500">{{ word.article }}</span> {% endif %}{{ word.dutch }}</span>
+            <span class="font-medium">{% if word.article %}<span class="text-zinc-500">{{ word.article }}</span> {% endif %}{{ word.term }}</span>
             {% if word.tags.all %}<span class="ml-2 text-xs text-zinc-500">{% for t in word.tags.all %}#{{ t.name }} {% endfor %}</span>{% endif %}
           </span>
           <span class="truncate text-right text-sm text-zinc-400">{{ word.translation }}</span>

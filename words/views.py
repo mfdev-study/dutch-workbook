@@ -12,11 +12,13 @@ from .models import Word
 
 @login_required
 def word_list(request):
-    words = request.user.words.prefetch_related("tags")
+    words = request.user.words.filter(language=request.user.learning_language).prefetch_related(
+        "tags"
+    )
     query = request.GET.get("q", "").strip()
     tag = request.GET.get("tag", "").strip()
     if query:
-        words = words.filter(Q(dutch__icontains=query) | Q(translation__icontains=query))
+        words = words.filter(Q(term__icontains=query) | Q(translation__icontains=query))
     if tag:
         words = words.filter(tags__name__iexact=tag)
     context = {"words": words[:200], "query": query, "tag": tag, "tags": request.user.tags.all()}

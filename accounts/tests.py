@@ -29,10 +29,28 @@ def test_google_login_rejects_get(client):
 def test_profile_saves_language_and_timezone(client):
     user = User.objects.create_user("ann")
     client.force_login(user)
-    response = client.post(reverse("profile"), {"native_language": "ru", "timezone": "Europe/Kyiv"})
+    response = client.post(
+        reverse("profile"),
+        {"learning_language": "uk", "native_language": "nl", "timezone": "Europe/Kyiv"},
+    )
     assert response.status_code == 302
     user.refresh_from_db()
-    assert (user.native_language, user.timezone) == ("ru", "Europe/Kyiv")
+    assert (user.learning_language, user.native_language, user.timezone) == (
+        "uk",
+        "nl",
+        "Europe/Kyiv",
+    )
+
+
+@pytest.mark.django_db
+def test_profile_rejects_learning_own_native_language(client):
+    user = User.objects.create_user("ann")
+    client.force_login(user)
+    response = client.post(
+        reverse("profile"),
+        {"learning_language": "nl", "native_language": "nl", "timezone": "Europe/Amsterdam"},
+    )
+    assert "native_language" in response.context["form"].errors
 
 
 @pytest.mark.django_db
@@ -45,7 +63,26 @@ def test_login_page_is_ukrainian_by_default(client):
 def test_profile_rejects_unknown_timezone(client):
     user = User.objects.create_user("bob")
     client.force_login(user)
-    response = client.post(reverse("profile"), {"native_language": "uk", "timezone": "Mars/Base"})
+    response = client.post(
+        reverse("profile"),
+        {"learning_language": "nl", "native_language": "uk", "timezone": "Mars/Base"},
+    )
     assert response.status_code == 200
     user.refresh_from_db()
     assert user.timezone == "Europe/Amsterdam"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("ui", "learning", "native"), [("nl", "uk", "nl"), ("uk", "nl", "uk"), ("en", "nl", "en")]
+)
+def test_new_user_language_pair_follows_interface_language(rf, ui, learning, native):
+    from allauth.socialaccount.models import SocialAccount, SocialLogin
+    from django.utils import translation
+
+    from accounts.adapter import SocialAccountAdapter
+
+    login = SocialLogin(user=User(), account=SocialAccount(provider="google"))
+    with translation.override(ui):
+        user = SocialAccountAdapter().populate_user(rf.get("/"), login, {"email": "a@b.nl"})
+    assert (user.learning_language, user.native_language) == (learning, native)

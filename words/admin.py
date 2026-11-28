@@ -10,9 +10,9 @@ class ExampleInline(admin.TabularInline):
 
 @admin.register(Word)
 class WordAdmin(admin.ModelAdmin):
-    list_display = ["dutch", "translation", "user", "created_at"]
-    search_fields = ["dutch", "translation"]
-    list_filter = ["user"]
+    list_display = ["term", "language", "translation", "user", "created_at"]
+    search_fields = ["term", "translation"]
+    list_filter = ["language", "user"]
     inlines = [ExampleInline]
 
 
