@@ -381,3 +381,9 @@ msgstr "de of het"
 
 msgid "Practice"
 msgstr "Oefenen"
+
+msgid "Streak"
+msgstr "Reeks"
+
+msgid "Today"
+msgstr "Vandaag"

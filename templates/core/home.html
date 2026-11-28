@@ -5,13 +5,27 @@
   <h1 class="text-2xl font-semibold tracking-tight">
     {% blocktranslate with name=user.first_name|default:user.username %}Hi, {{ name }}{% endblocktranslate %}
   </h1>
+  <dl class="mt-6 grid grid-cols-3 gap-2 text-center">
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900 px-2 py-3">
+      <dt class="text-xs text-zinc-500">{% translate "Streak" %}</dt>
+      <dd class="mt-1 text-2xl font-semibold tabular-nums {% if streak %}text-orange-400{% endif %}">{{ streak }}</dd>
+    </div>
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900 px-2 py-3">
+      <dt class="text-xs text-zinc-500">{% translate "Today" %}</dt>
+      <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ done_today }}</dd>
+    </div>
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900 px-2 py-3">
+      <dt class="text-xs text-zinc-500">{% translate "Words" %}</dt>
+      <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ word_count }}</dd>
+    </div>
+  </dl>
   {% if due_count %}
-    <p class="mt-2 text-zinc-400">
+    <p class="mt-6 text-zinc-400">
       {% blocktranslate count counter=due_count %}{{ counter }} card to review.{% plural %}{{ counter }} cards to review.{% endblocktranslate %}
     </p>
     <a href="{% url 'review' %}" class="btn-primary mt-6 w-full">{% translate "Start review" %}</a>
   {% else %}
-    <p class="mt-2 text-zinc-400">{% translate "Nothing to review yet." %}</p>
+    <p class="mt-6 text-zinc-400">{% translate "Nothing to review yet." %}</p>
   {% endif %}
   <h2 class="mt-10 text-sm font-medium text-zinc-400">{% translate "Practice" %}</h2>
   <div class="mt-3 grid grid-cols-2 gap-2">
