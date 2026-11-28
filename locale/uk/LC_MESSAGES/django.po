@@ -58,3 +58,90 @@ msgstr "Змінити"
 
 msgid "Sign out"
 msgstr "Вийти"
+
+msgid "noun"
+msgstr "іменник"
+
+msgid "verb"
+msgstr "дієслово"
+
+msgid "adjective"
+msgstr "прикметник"
+
+msgid "adverb"
+msgstr "прислівник"
+
+msgid "other"
+msgstr "інше"
+
+msgid "Dutch"
+msgstr "Нідерландською"
+
+msgid "translation"
+msgstr "переклад"
+
+msgid "Translation"
+msgstr "Переклад"
+
+msgid "part of speech"
+msgstr "частина мови"
+
+msgid "article"
+msgstr "артикль"
+
+msgid "plural"
+msgstr "множина"
+
+msgid "past tense"
+msgstr "минулий час (imperfectum)"
+
+msgid "perfect"
+msgstr "perfectum"
+
+msgid "Tags"
+msgstr "Теги"
+
+msgid "Comma separated"
+msgstr "Через кому"
+
+msgid "You already have this word."
+msgstr "Це слово у вас уже є."
+
+msgid "Deleted."
+msgstr "Видалено."
+
+msgid "Words"
+msgstr "Слова"
+
+msgid "Add"
+msgstr "Додати"
+
+msgid "Search"
+msgstr "Пошук"
+
+msgid "Tag"
+msgstr "Тег"
+
+msgid "All tags"
+msgstr "Усі теги"
+
+msgid "No words match."
+msgstr "Нічого не знайдено."
+
+msgid "No words yet. Add your first one."
+msgstr "Слів поки немає. Додайте перше."
+
+msgid "New word"
+msgstr "Нове слово"
+
+msgid "Examples"
+msgstr "Приклади"
+
+msgid "Remove"
+msgstr "Прибрати"
+
+msgid "Delete this word?"
+msgstr "Видалити це слово?"
+
+msgid "Delete"
+msgstr "Видалити"

@@ -23,11 +23,14 @@
   </main>
 
   {% if user.is_authenticated %}
-    {% url 'home' as home_url %}{% url 'profile' as profile_url %}
+    {% url 'home' as home_url %}{% url 'word_list' as words_url %}{% url 'profile' as profile_url %}
     <nav class="fixed inset-x-0 bottom-0 border-t border-zinc-800 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" aria-label="{% translate 'Main' %}">
       <ul class="mx-auto flex max-w-xl">
         <li class="flex-1">
           <a href="{{ home_url }}" class="nav-link" {% if request.path == home_url %}aria-current="page"{% endif %}>{% translate "Home" %}</a>
+        </li>
+        <li class="flex-1">
+          <a href="{{ words_url }}" class="nav-link" {% if request.path|slice:":7" == words_url %}aria-current="page"{% endif %}>{% translate "Words" %}</a>
         </li>
         <li class="flex-1">
           <a href="{{ profile_url }}" class="nav-link" {% if request.path == profile_url %}aria-current="page"{% endif %}>{% translate "Profile" %}</a>
