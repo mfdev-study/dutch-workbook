@@ -1,9 +1,13 @@
-from django.contrib.auth.forms import UserCreationForm
+from django import forms
 
-from .models import CustomUser
+from .models import User
 
 
-class SignupForm(UserCreationForm):
+class ProfileForm(forms.ModelForm):
     class Meta:
-        model = CustomUser
-        fields = ["username", "email"]
+        model = User
+        fields = ["native_language", "timezone"]
+        widgets = {
+            "native_language": forms.Select(attrs={"class": "field"}),
+            "timezone": forms.Select(attrs={"class": "field"}),
+        }

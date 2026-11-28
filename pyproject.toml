@@ -1,21 +1,20 @@
 [project]
-name = "nederlandse-workbook"
+name = "dutch-workbook"
 version = "0.1.0"
-description = "A Dutch learning web app with PDF-based word banks"
 requires-python = ">=3.12"
 dependencies = [
     "django>=6.0,<7",
-    "pdfplumber>=0.10",
-    "gunicorn>=21.0.0",
-    "django-allauth[socialaccount]>=65.19.2",
+    "django-allauth[socialaccount]>=65.19",
+    "django-htmx>=1.29.0",
+    "gunicorn>=27.0.1",
+    "whitenoise>=6.12.0",
 ]
-
-[tool.uv]
 
 [dependency-groups]
 dev = [
-    "ruff>=0.9.0",
-    "coverage>=7.0",
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
 ]
 
 [tool.ruff]
@@ -23,26 +22,12 @@ target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "F",   # Pyflakes
-    "I",   # isort
-    "N",   # pep8-naming
-    "W",   # pycodestyle warnings
-    "UP",  # pyupgrade
-    "B",   # flake8-bugbear
-    "C4",  # flake8-comprehensions
-    "SIM", # flake8-simplify
-]
-ignore = [
-    "E501",  # Line too long (handled by formatter)
-    "F403",  # Wildcard imports (standard in Django settings)
-    "E402",  # Imports not at top (necessary for path manipulation)
-]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
 
 [tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-skip-magic-trailing-comma = false
-line-ending = "auto"
-exclude = ["**/migrations/*.py"]
+exclude = ["*/migrations/*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py"]

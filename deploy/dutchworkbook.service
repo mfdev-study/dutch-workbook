@@ -1,0 +1,15 @@
+[Unit]
+Description=Dutch Workbook (gunicorn)
+After=network.target
+
+[Service]
+Type=notify
+User=dutchapp
+Group=dutchapp
+WorkingDirectory=/opt/dutchworkbook
+# Only nginx may reach the app; never bind 0.0.0.0.
+ExecStart=/opt/dutchworkbook/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

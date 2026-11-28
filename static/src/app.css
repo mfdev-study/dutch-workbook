@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@source "../../templates";
+@source "../../**/templates";
+
+:root { color-scheme: dark; }
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-orange-500 px-5 font-medium text-zinc-950
+      transition-[background-color,scale] hover:bg-orange-400 active:scale-[0.98]
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-zinc-700 px-5 font-medium
+      text-zinc-200 transition-[background-color,scale] hover:bg-zinc-800 active:scale-[0.98]
+      focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400;
+  }
+  .nav-link {
+    @apply flex min-h-14 items-center justify-center text-sm text-zinc-400 transition-colors hover:text-zinc-100
+      focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400;
+  }
+  .nav-link[aria-current="page"] { @apply text-orange-400; }
+  .field {
+    @apply mt-1 block min-h-12 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-3 text-base text-zinc-100
+      focus:border-orange-400 focus:outline-none;
+  }
+}

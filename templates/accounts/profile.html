@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Profile" %}{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold tracking-tight">{% translate "Profile" %}</h1>
+  <p class="mt-1 text-sm text-zinc-400">{{ user.email }}</p>
+
+  <form method="post" class="mt-6 space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+      <label class="block">
+        <span class="text-sm text-zinc-300">{{ field.label }}</span>
+        {{ field }}
+        {% for error in field.errors %}<span class="mt-1 block text-sm text-red-400">{{ error }}</span>{% endfor %}
+      </label>
+    {% endfor %}
+    <button type="submit" class="btn-primary w-full">{% translate "Save" %}</button>
+  </form>
+
+  <form action="{% url 'set_language' %}" method="post" class="mt-8">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    {% get_current_language as LANGUAGE_CODE %}
+    <label class="block">
+      <span class="text-sm text-zinc-300">{% translate "Interface language" %}</span>
+      <select name="language" class="field" onchange="this.form.submit()">
+        {% get_available_languages as LANGUAGES %}
+        {% for code, name in LANGUAGES %}
+          <option value="{{ code }}" {% if code == LANGUAGE_CODE %}selected{% endif %}>{{ code|language_name_local|capfirst }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <noscript><button type="submit" class="btn-secondary mt-2 w-full">{% translate "Change" %}</button></noscript>
+  </form>
+
+  <form action="{% url 'account_logout' %}" method="post" class="mt-8">
+    {% csrf_token %}
+    <button type="submit" class="btn-secondary w-full">{% translate "Sign out" %}</button>
+  </form>
+{% endblock %}

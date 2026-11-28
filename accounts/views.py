@@ -1,28 +1,16 @@
-from django.contrib.auth import login
-from django.contrib.auth.views import LoginView, LogoutView
-from django.http import HttpResponse
-from django.urls import reverse_lazy
-from django.views.generic.edit import CreateView
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 
-from .forms import SignupForm
-
-
-class CustomLoginView(LoginView):
-    template_name = "registration/login.html"
-    redirect_authenticated_user = True
+from .forms import ProfileForm
 
 
-class CustomLogoutView(LogoutView):
-    next_page = reverse_lazy("login")
-
-
-class SignupView(CreateView):
-    form_class = SignupForm
-    template_name = "registration/signup.html"
-    success_url = reverse_lazy("dashboard")
-
-    def form_valid(self, form) -> "HttpResponse":
-        """Save the user, log them in, and redirect."""
-        response = super().form_valid(form)
-        login(self.request, self.object)
-        return response
+@login_required
+def profile(request):
+    form = ProfileForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Saved."))
+        return redirect("profile")
+    return render(request, "accounts/profile.html", {"form": form})
