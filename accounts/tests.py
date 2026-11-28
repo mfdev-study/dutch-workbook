@@ -39,3 +39,13 @@ def test_profile_saves_language_and_timezone(client):
 def test_login_page_is_ukrainian_by_default(client):
     response = client.get(reverse("account_login"))
     assert "Увійти через Google" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_profile_rejects_unknown_timezone(client):
+    user = User.objects.create_user("bob")
+    client.force_login(user)
+    response = client.post(reverse("profile"), {"native_language": "uk", "timezone": "Mars/Base"})
+    assert response.status_code == 200
+    user.refresh_from_db()
+    assert user.timezone == "Europe/Amsterdam"
