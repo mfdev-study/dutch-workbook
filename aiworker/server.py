@@ -7,7 +7,7 @@ so text smuggled into a prompt can make the model say odd things, but cannot act
 POST /run {"prompt": "..."} streams lines like:
     {"event": "start", "model": "opencode/big-pickle"}
     {"event": "line", "text": "..."}       one line of model output
-    {"event": "limit", "retry_after": 60}  free usage limit hit, seconds to wait
+    {"event": "limit", "retry_after": 60}  rate limit hit (HTTP 429), seconds to wait
     {"event": "error", "message": "..."}
     {"event": "done"}
 """
@@ -65,7 +65,8 @@ def run(prompt):
                     yield {"event": "line", "text": line}
         elif event.get("type") == "error":
             error = event.get("error") or {}
-            if error.get("type") == "provider.free-limit":
+            # Any rate limit (opencode free tier, Gemini free tier, ...) means "try later".
+            if error.get("status") == 429 or error.get("type") == "provider.free-limit":
                 yield {"event": "limit", "retry_after": int(error.get("retryAfterMs", 0)) // 1000}
             else:
                 yield {"event": "error", "message": str(error.get("message", "AI error"))[:200]}
