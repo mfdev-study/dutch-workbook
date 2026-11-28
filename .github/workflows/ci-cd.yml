@@ -1,0 +1,84 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main, v2]
+  pull_request:
+
+env:
+  SECRET_KEY: ci-secret
+  DEBUG: "True"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: sudo apt-get update && sudo apt-get install -y gettext
+      - run: uv run python manage.py compilemessages
+      - run: uv run pytest -q
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    env:
+      DEPLOY_USER: ${{ secrets.HETZNER_USER }}
+      DEPLOY_HOST: ${{ secrets.HETZNER_HOST }}
+      DEPLOY_PORT: ${{ secrets.HETZNER_PORT || 22 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up SSH (pinned host key)
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.HETZNER_SSH_KEY }}" > ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.HETZNER_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
+      - name: Push code
+        run: |
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes" \
+            git push --force "ssh://$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PORT/opt/dutchworkbook" HEAD:main
+      - name: Install and restart
+        run: |
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" bash -se <<'SCRIPT'
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          cd /opt/dutchworkbook
+          git config --global --add safe.directory /opt/dutchworkbook
+          uv sync --locked --no-dev
+          uv run python manage.py migrate --noinput
+          uv run python manage.py compilemessages
+          uv run python manage.py collectstatic --noinput
+          chown -R dutchapp:dutchapp /opt/dutchworkbook
+          install -m 644 deploy/*.service /etc/systemd/system/
+          systemctl daemon-reload
+          systemctl restart dutchworkbook
+          systemctl is-active dutchworkbook
+          SCRIPT
+
+  notify:
+    needs: [test, deploy]
+    if: github.event_name == 'push' && always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_RESULT: ${{ needs.test.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || exit 0
+          if [ "$TEST_RESULT" = success ] && [ "$DEPLOY_RESULT" != failure ]; then S="✅"; else S="❌"; fi
+          MSG="$S ${GITHUB_REPOSITORY}@${GITHUB_REF_NAME} ${GITHUB_SHA:0:7} (test: $TEST_RESULT, deploy: $DEPLOY_RESULT) ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          curl -sS -f -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${MSG}"

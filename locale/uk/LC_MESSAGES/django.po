@@ -1,0 +1,60 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uk\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Ukrainian"
+msgstr "Українська"
+
+msgid "Russian"
+msgstr "Російська"
+
+msgid "English"
+msgstr "Англійська"
+
+msgid "native language"
+msgstr "рідна мова"
+
+msgid "time zone"
+msgstr "часовий пояс"
+
+msgid "Saved."
+msgstr "Збережено."
+
+msgid "Main"
+msgstr "Головна навігація"
+
+msgid "Home"
+msgstr "Головна"
+
+msgid "Profile"
+msgstr "Профіль"
+
+msgid "Sign in"
+msgstr "Вхід"
+
+msgid "Learn Dutch words with spaced repetition."
+msgstr "Вчіть нідерландські слова з інтервальним повторенням."
+
+msgid "Continue with Google"
+msgstr "Увійти через Google"
+
+#, python-format
+msgid "Hi, %(name)s"
+msgstr "Привіт, %(name)s"
+
+msgid "Nothing to review yet."
+msgstr "Поки нічого повторювати."
+
+msgid "Save"
+msgstr "Зберегти"
+
+msgid "Interface language"
+msgstr "Мова інтерфейсу"
+
+msgid "Change"
+msgstr "Змінити"
+
+msgid "Sign out"
+msgstr "Вийти"

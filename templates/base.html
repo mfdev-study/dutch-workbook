@@ -1,0 +1,39 @@
+{% load static i18n %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18181b">
+  <title>{% block head_title %}{% endblock %}{% if self.head_title %} · {% endif %}Workbook</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+</head>
+<body class="min-h-full bg-zinc-950 text-zinc-100 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <main class="mx-auto w-full max-w-xl px-4 pt-6 {% if user.is_authenticated %}pb-28{% else %}pb-8{% endif %}">
+    {% if messages %}
+      <ul class="mb-4 space-y-2">
+        {% for message in messages %}
+          <li class="rounded-lg bg-zinc-800 px-4 py-3 text-sm text-zinc-200">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if user.is_authenticated %}
+    {% url 'home' as home_url %}{% url 'profile' as profile_url %}
+    <nav class="fixed inset-x-0 bottom-0 border-t border-zinc-800 bg-zinc-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" aria-label="{% translate 'Main' %}">
+      <ul class="mx-auto flex max-w-xl">
+        <li class="flex-1">
+          <a href="{{ home_url }}" class="nav-link" {% if request.path == home_url %}aria-current="page"{% endif %}>{% translate "Home" %}</a>
+        </li>
+        <li class="flex-1">
+          <a href="{{ profile_url }}" class="nav-link" {% if request.path == profile_url %}aria-current="page"{% endif %}>{% translate "Profile" %}</a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+</body>
+</html>

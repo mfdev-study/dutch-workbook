@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+db.sqlite3*
+staticfiles/
+locale/**/*.mo
+bin/tailwindcss
+.opencode/
+.pytest_cache/
+.ruff_cache/
