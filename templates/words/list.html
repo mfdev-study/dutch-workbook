@@ -4,7 +4,10 @@
 {% block content %}
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold tracking-tight">{% translate "Words" %}</h1>
-    <a href="{% url 'word_add' %}" class="btn-primary min-h-10 px-4 text-sm">{% translate "Add" %}</a>
+    <div class="flex gap-2">
+      <a href="{% url 'generate' %}" class="btn-secondary min-h-10 px-4 text-sm">{% translate "Add with AI" %}</a>
+      <a href="{% url 'word_add' %}" class="btn-primary min-h-10 px-4 text-sm">{% translate "Add" %}</a>
+    </div>
   </div>
 
   <form method="get" class="mt-4 space-y-3" hx-get="{% url 'word_list' %}" hx-target="#word-results"

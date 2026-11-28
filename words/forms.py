@@ -2,7 +2,7 @@ from django import forms
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from .models import Example, Tag, Word
+from .models import Example, Job, Tag, Word
 
 
 class WordForm(forms.ModelForm):
@@ -87,3 +87,43 @@ ExampleFormSet = forms.inlineformset_factory(
         "translation": forms.TextInput(attrs={"class": "field", "autocomplete": "off"}),
     },
 )
+
+
+class JobForm(forms.ModelForm):
+    MAX_INPUT = {Job.Kind.TOPIC: 200, Job.Kind.TEXT: 5000, Job.Kind.WORD: 100}
+
+    count = forms.IntegerField(
+        label=_("How many words"),
+        min_value=1,
+        max_value=20,
+        initial=10,
+        widget=forms.NumberInput(attrs={"class": "field"}),
+    )
+
+    class Meta:
+        model = Job
+        fields = ["kind", "input", "count"]
+        widgets = {
+            "kind": forms.HiddenInput,
+            "input": forms.Textarea(attrs={"class": "field", "rows": 3}),
+        }
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.user = user
+        self.instance.language = user.learning_language
+
+    def clean(self):
+        data = super().clean()
+        kind, text = data.get("kind"), " ".join(data.get("input", "").split())
+        if kind == Job.Kind.TEXT:
+            text = data.get("input", "").strip()
+        if kind and len(text) > self.MAX_INPUT[kind]:
+            self.add_error(
+                "input",
+                _("Too long: at most %(max)d characters.") % {"max": self.MAX_INPUT[kind]},
+            )
+        data["input"] = text
+        if kind == Job.Kind.WORD:
+            data["count"] = 1
+        return data

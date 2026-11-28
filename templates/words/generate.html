@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Add with AI" %}{% endblock %}
+{% block content %}
+  <a href="{% url 'word_list' %}" class="text-sm text-zinc-400 hover:text-zinc-100">← {% translate "Words" %}</a>
+  <h1 class="mt-2 text-2xl font-semibold tracking-tight">{% translate "Add with AI" %}</h1>
+
+  <form method="post" class="mt-6 space-y-4" x-data="{ kind: '{{ form.kind.value|default:'topic' }}' }">
+    {% csrf_token %}
+    <input type="hidden" name="kind" :value="kind" value="{{ form.kind.value|default:'topic' }}">
+    <div class="grid grid-cols-3 gap-1 rounded-xl bg-zinc-900 p-1" role="radiogroup" aria-label="{% translate 'What to send' %}">
+      {% for value, label in kinds.choices %}
+        <button type="button" role="radio" :aria-checked="kind === '{{ value }}'" @click="kind = '{{ value }}'"
+                aria-checked="{% if forloop.first %}true{% else %}false{% endif %}"
+                class="min-h-10 rounded-lg text-sm text-zinc-400 transition-colors aria-checked:bg-zinc-700 aria-checked:text-zinc-50">{{ label|capfirst }}</button>
+      {% endfor %}
+    </div>
+
+    <label class="block">
+      <span class="text-sm text-zinc-300" x-show="kind === 'topic'">{% translate "Topic, e.g. kitchen or at the doctor" %}</span>
+      <span class="text-sm text-zinc-300" x-show="kind === 'text'" x-cloak>{% translate "Paste a text: AI picks words worth learning" %}</span>
+      <span class="text-sm text-zinc-300" x-show="kind === 'word'" x-cloak>{% translate "One word: AI fills in translation, grammar and examples" %}</span>
+      <textarea name="input" class="field py-3" :rows="kind === 'text' ? 8 : 2" rows="2" required>{{ form.input.value|default:'' }}</textarea>
+      {% for error in form.input.errors %}<span class="mt-1 block text-sm text-red-400">{{ error }}</span>{% endfor %}
+      <span class="mt-1 block text-xs text-zinc-500" x-show="kind === 'text'" x-cloak>{% translate "The text is sent to an external AI service. Do not paste anything private." %}</span>
+    </label>
+
+    <label class="block" x-show="kind !== 'word'">
+      <span class="text-sm text-zinc-300">{{ form.count.label }}</span>
+      {{ form.count }}
+      {% for error in form.count.errors %}<span class="mt-1 block text-sm text-red-400">{{ error }}</span>{% endfor %}
+    </label>
+
+    {% if left %}
+      <button type="submit" class="btn-primary w-full">{% translate "Generate" %}</button>
+      <p class="text-center text-xs text-zinc-500">
+        {% blocktranslate count counter=left %}{{ counter }} AI request left today.{% plural %}{{ counter }} AI requests left today.{% endblocktranslate %}
+      </p>
+    {% else %}
+      <p class="rounded-xl border border-zinc-800 p-4 text-sm text-zinc-400">{% translate "You used all AI requests for today. Come back tomorrow." %}</p>
+    {% endif %}
+  </form>
+
+  {% if jobs %}
+    <h2 class="mt-10 text-sm font-medium text-zinc-300">{% translate "Recent requests" %}</h2>
+    <ul class="mt-3 space-y-2">
+      {% for job in jobs %}<li>{% include "words/_job.html" %}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

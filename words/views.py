@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -8,8 +11,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .forms import ExampleFormSet, WordForm
-from .models import Card, Word
+from .forms import ExampleFormSet, JobForm, WordForm
+from .models import Card, Job, Word
 
 
 @login_required
@@ -101,3 +104,27 @@ def review(request):
         context["next_due"] = upcoming.order_by("due").values_list("due", flat=True).first()
     template = "words/_review.html" if request.htmx else "words/review.html"
     return render(request, template, context)
+
+
+@login_required
+def generate(request):
+    user = request.user
+    since = timezone.now() - timedelta(days=1)
+    left = settings.AI_DAILY_LIMIT - user.jobs.filter(created_at__gte=since).count()
+    form = JobForm(request.POST or None, user=user, initial={"kind": Job.Kind.TOPIC})
+    if request.method == "POST" and left > 0 and form.is_valid():
+        form.save()
+        return redirect("generate")
+    context = {
+        "form": form,
+        "left": max(left, 0),
+        "jobs": user.jobs.filter(language=user.learning_language)[:10],
+        "kinds": Job.Kind,
+    }
+    return render(request, "words/generate.html", context)
+
+
+@login_required
+def job_status(request, pk):
+    job = get_object_or_404(Job, pk=pk, user=request.user)
+    return render(request, "words/_job.html", {"job": job})

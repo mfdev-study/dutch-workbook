@@ -59,10 +59,12 @@ jobs:
           uv run python manage.py compilemessages
           uv run python manage.py collectstatic --noinput
           chown -R dutchapp:dutchapp /opt/dutchworkbook
+          chmod 600 .env
           install -m 644 deploy/*.service /etc/systemd/system/
           systemctl daemon-reload
-          systemctl restart dutchworkbook
-          systemctl is-active dutchworkbook
+          systemctl enable dutchworkbook dutchworkbook-jobs dutchworkbook-ai
+          systemctl restart dutchworkbook dutchworkbook-ai dutchworkbook-jobs
+          systemctl is-active dutchworkbook dutchworkbook-ai dutchworkbook-jobs
           SCRIPT
 
   notify:

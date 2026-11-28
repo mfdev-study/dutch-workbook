@@ -231,3 +231,93 @@ msgstr[1] "%(counter)s kaarten om te herhalen."
 
 msgid "Start review"
 msgstr "Begin met herhalen"
+
+msgid "topic"
+msgstr "onderwerp"
+
+msgid "text"
+msgstr "tekst"
+
+msgid "queued"
+msgstr "in de wachtrij"
+
+msgid "running"
+msgstr "bezig"
+
+msgid "done"
+msgstr "klaar"
+
+msgid "failed"
+msgstr "mislukt"
+
+msgid "How many words"
+msgstr "Hoeveel woorden"
+
+#, python-format
+msgid "Too long: at most %(max)d characters."
+msgstr "Te lang: maximaal %(max)d tekens."
+
+msgid "Add with AI"
+msgstr "Toevoegen met AI"
+
+msgid "What to send"
+msgstr "Wat versturen"
+
+msgid "Topic, e.g. kitchen or at the doctor"
+msgstr "Onderwerp, bijv. keuken of bij de dokter"
+
+msgid "Paste a text: AI picks words worth learning"
+msgstr "Plak een tekst: AI kiest woorden die het leren waard zijn"
+
+msgid "One word: AI fills in translation, grammar and examples"
+msgstr "Eén woord: AI vult vertaling, grammatica en voorbeelden in"
+
+msgid "The text is sent to an external AI service. Do not paste anything private."
+msgstr "De tekst gaat naar een externe AI-dienst. Plak niets privé."
+
+msgid "Generate"
+msgstr "Genereren"
+
+msgid "You used all AI requests for today. Come back tomorrow."
+msgstr "Je hebt alle AI-verzoeken voor vandaag gebruikt. Kom morgen terug."
+
+msgid "Recent requests"
+msgstr "Recente verzoeken"
+
+#, python-format
+msgid "The free AI limit is reached. Trying again in %(when)s."
+msgstr "De gratis AI-limiet is bereikt. Nieuwe poging over %(when)s."
+
+msgid "Waiting in line…"
+msgstr "Wacht in de rij…"
+
+#, python-format
+msgid "AI is working… %(seconds)s s"
+msgstr "AI is bezig… %(seconds)s s"
+
+msgid "Show words"
+msgstr "Woorden tonen"
+
+msgid "AI found no new words."
+msgstr "AI vond geen nieuwe woorden."
+
+msgid "Something went wrong. Please try again later."
+msgstr "Er ging iets mis. Probeer het later opnieuw."
+
+#, python-format
+msgid "%(counter)s AI request left today."
+msgid_plural "%(counter)s AI requests left today."
+msgstr[0] "Nog %(counter)s AI-verzoek vandaag."
+msgstr[1] "Nog %(counter)s AI-verzoeken vandaag."
+
+#, python-format
+msgid "%(counter)s word added"
+msgid_plural "%(counter)s words added"
+msgstr[0] "%(counter)s woord toegevoegd"
+msgstr[1] "%(counter)s woorden toegevoegd"
+
+#, python-format
+msgid "%(counter)s word added."
+msgid_plural "%(counter)s words added."
+msgstr[0] "%(counter)s woord toegevoegd."
+msgstr[1] "%(counter)s woorden toegevoegd."
