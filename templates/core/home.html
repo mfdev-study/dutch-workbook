@@ -5,5 +5,12 @@
   <h1 class="text-2xl font-semibold tracking-tight">
     {% blocktranslate with name=user.first_name|default:user.username %}Hi, {{ name }}{% endblocktranslate %}
   </h1>
-  <p class="mt-2 text-zinc-400">{% translate "Nothing to review yet." %}</p>
+  {% if due_count %}
+    <p class="mt-2 text-zinc-400">
+      {% blocktranslate count counter=due_count %}{{ counter }} card to review.{% plural %}{{ counter }} cards to review.{% endblocktranslate %}
+    </p>
+    <a href="{% url 'review' %}" class="btn-primary mt-6 w-full">{% translate "Start review" %}</a>
+  {% else %}
+    <p class="mt-2 text-zinc-400">{% translate "Nothing to review yet." %}</p>
+  {% endif %}
 {% endblock %}

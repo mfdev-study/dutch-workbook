@@ -182,3 +182,52 @@ msgstr "Zin"
 # Django 6.1 has no Dutch translation for this yet.
 msgid "- Select an option -"
 msgstr "- Kies een optie -"
+
+msgid "word → translation"
+msgstr "woord → vertaling"
+
+msgid "translation → word"
+msgstr "vertaling → woord"
+
+msgid "Again"
+msgstr "Opnieuw"
+
+msgid "Hard"
+msgstr "Moeilijk"
+
+msgid "Good"
+msgstr "Goed"
+
+msgid "Easy"
+msgstr "Makkelijk"
+
+msgid "Review"
+msgstr "Herhalen"
+
+#, python-format
+msgid "%(counter)s card left"
+msgid_plural "%(counter)s cards left"
+msgstr[0] "Nog %(counter)s kaart"
+msgstr[1] "Nog %(counter)s kaarten"
+
+msgid "Show answer"
+msgstr "Toon antwoord"
+
+msgid "All done for now."
+msgstr "Klaar voor nu."
+
+#, python-format
+msgid "Next card in %(when)s."
+msgstr "Volgende kaart over %(when)s."
+
+msgid "Add words to start reviewing."
+msgstr "Voeg woorden toe om te beginnen met herhalen."
+
+#, python-format
+msgid "%(counter)s card to review."
+msgid_plural "%(counter)s cards to review."
+msgstr[0] "%(counter)s kaart om te herhalen."
+msgstr[1] "%(counter)s kaarten om te herhalen."
+
+msgid "Start review"
+msgstr "Begin met herhalen"
