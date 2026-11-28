@@ -386,3 +386,9 @@ msgstr "de чи het"
 
 msgid "Practice"
 msgstr "Тренування"
+
+msgid "Streak"
+msgstr "Стрік днів"
+
+msgid "Today"
+msgstr "Сьогодні"
