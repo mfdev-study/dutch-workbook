@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Words" %}{% endblock %}
+{% block content %}
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold tracking-tight">{% translate "Words" %}</h1>
+    <a href="{% url 'word_add' %}" class="btn-primary min-h-10 px-4 text-sm">{% translate "Add" %}</a>
+  </div>
+
+  <form method="get" class="mt-4 space-y-3" hx-get="{% url 'word_list' %}" hx-target="#word-results"
+        hx-trigger="input changed delay:250ms from:input[name=q], change from:select, submit" hx-push-url="true">
+    <label class="block">
+      <span class="sr-only">{% translate "Search" %}</span>
+      <input type="search" name="q" value="{{ query }}" placeholder="{% translate 'Search' %}" class="field mt-0" autocomplete="off">
+    </label>
+    {% if tags %}
+      <label class="block">
+        <span class="sr-only">{% translate "Tag" %}</span>
+        <select name="tag" class="field mt-0">
+          <option value="">{% translate "All tags" %}</option>
+          {% for t in tags %}<option value="{{ t.name }}" {% if t.name|lower == tag|lower %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <noscript><button type="submit" class="btn-secondary w-full">{% translate "Search" %}</button></noscript>
+  </form>
+
+  <div id="word-results" class="mt-4">{% include "words/_results.html" %}</div>
+{% endblock %}

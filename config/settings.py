@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.google",
     "accounts",
     "core",
+    "words",
 ]
 
 MIDDLEWARE = [
