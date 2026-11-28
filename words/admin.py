@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Example, Tag, Word
+from .models import Example, Job, Tag, Word
 
 
 class ExampleInline(admin.TabularInline):
@@ -17,3 +17,9 @@ class WordAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Tag)
+
+
+@admin.register(Job)
+class JobAdmin(admin.ModelAdmin):
+    list_display = ["kind", "input", "user", "status", "words_added", "created_at"]
+    list_filter = ["status", "kind"]

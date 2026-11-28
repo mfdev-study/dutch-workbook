@@ -143,6 +143,10 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+# AI worker (aiworker/server.py) and how many AI jobs a user may start per day.
+AI_WORKER_URL = os.getenv("AI_WORKER_URL", "http://127.0.0.1:8100")
+AI_DAILY_LIMIT = int(os.getenv("AI_DAILY_LIMIT", "20"))
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)

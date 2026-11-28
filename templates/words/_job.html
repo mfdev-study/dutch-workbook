@@ -1,0 +1,23 @@
+{% load i18n %}
+<div class="rounded-xl border border-zinc-800 p-4" aria-live="polite"
+     {% if not job.finished %}hx-get="{% url 'job_status' job.pk %}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  <p class="truncate font-medium">{{ job.get_kind_display|capfirst }}: {{ job.input }}</p>
+  <p class="mt-1 text-sm text-zinc-400">
+    {% if job.status == "queued" and job.retry_at %}
+      {% blocktranslate with when=job.retry_at|timeuntil %}The free AI limit is reached. Trying again in {{ when }}.{% endblocktranslate %}
+    {% elif job.status == "queued" %}
+      {% translate "Waiting in line…" %}
+    {% elif job.status == "running" %}
+      <span class="inline-block size-2 animate-pulse rounded-full bg-orange-400 motion-reduce:animate-none" aria-hidden="true"></span>
+      {% blocktranslate with seconds=job.seconds_running %}AI is working… {{ seconds }} s{% endblocktranslate %}
+      {% if job.words_added %}· {% blocktranslate count counter=job.words_added %}{{ counter }} word added{% plural %}{{ counter }} words added{% endblocktranslate %}{% endif %}
+    {% elif job.status == "done" %}
+      {% blocktranslate count counter=job.words_added %}{{ counter }} word added.{% plural %}{{ counter }} words added.{% endblocktranslate %}
+      <a href="{% url 'word_list' %}" class="text-orange-400 hover:text-orange-300">{% translate "Show words" %}</a>
+    {% elif job.error == "empty" %}
+      {% translate "AI found no new words." %}
+    {% else %}
+      <span class="text-red-400">{% translate "Something went wrong. Please try again later." %}</span>
+    {% endif %}
+  </p>
+</div>

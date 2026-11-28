@@ -4,6 +4,7 @@ import fsrs
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import LEARNABLE, Language
@@ -163,3 +164,50 @@ class ReviewLog(models.Model):
     card = models.ForeignKey(Card, on_delete=models.SET_NULL, null=True, related_name="logs")
     rating = models.PositiveSmallIntegerField(choices=[(r.value, r.name) for r in fsrs.Rating])
     reviewed_at = models.DateTimeField(db_index=True)
+
+
+class Job(models.Model):
+    """A request to let AI add words. Run one at a time by `manage.py run_jobs`."""
+
+    class Kind(models.TextChoices):
+        TOPIC = "topic", _("topic")
+        TEXT = "text", _("text")
+        WORD = "word", _("word")
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", _("queued")
+        RUNNING = "running", _("running")
+        DONE = "done", _("done")
+        FAILED = "failed", _("failed")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="jobs"
+    )
+    language = models.CharField(max_length=2, choices=LEARNABLE)
+    kind = models.CharField(max_length=5, choices=Kind.choices)
+    input = models.TextField()
+    count = models.PositiveSmallIntegerField(default=1)
+    status = models.CharField(
+        max_length=7, choices=Status.choices, default=Status.QUEUED, db_index=True
+    )
+    # Set when the free AI limit was hit: the job waits until then and runs again.
+    retry_at = models.DateTimeField(null=True, blank=True)
+    error = models.CharField(max_length=200, blank=True)
+    words_added = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.kind}: {self.input[:40]}"
+
+    @property
+    def finished(self):
+        return self.status in {self.Status.DONE, self.Status.FAILED}
+
+    @property
+    def seconds_running(self):
+        return int((timezone.now() - self.started_at).total_seconds()) if self.started_at else 0

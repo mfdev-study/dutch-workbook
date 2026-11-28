@@ -1,0 +1,26 @@
+# AI worker. Runs as its own user, without access to the database or .env.
+# One-time setup on the server:
+#   useradd --create-home --shell /usr/sbin/nologin dutchai
+#   sudo -u dutchai sh -c 'curl -fsSL https://opencode.ai/install | bash'
+[Unit]
+Description=Dutch Workbook AI worker (opencode)
+After=network.target
+
+[Service]
+User=dutchai
+Group=dutchai
+StateDirectory=dutchai
+Environment=AI_MODEL=opencode/big-pickle
+Environment=AI_OPENCODE=/home/dutchai/.opencode/bin/opencode
+Environment=AI_WORKDIR=/var/lib/dutchai/work
+ExecStart=/usr/bin/python3 /opt/dutchworkbook/aiworker/server.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/dutchai /var/lib/dutchai
+InaccessiblePaths=-/opt/dutchworkbook/data -/opt/dutchworkbook/.env
+
+[Install]
+WantedBy=multi-user.target

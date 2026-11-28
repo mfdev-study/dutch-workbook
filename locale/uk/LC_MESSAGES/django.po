@@ -233,3 +233,96 @@ msgstr[2] "%(counter)s карток до повторення."
 
 msgid "Start review"
 msgstr "Почати повторення"
+
+msgid "topic"
+msgstr "тема"
+
+msgid "text"
+msgstr "текст"
+
+msgid "queued"
+msgstr "у черзі"
+
+msgid "running"
+msgstr "виконується"
+
+msgid "done"
+msgstr "готово"
+
+msgid "failed"
+msgstr "помилка"
+
+msgid "How many words"
+msgstr "Скільки слів"
+
+#, python-format
+msgid "Too long: at most %(max)d characters."
+msgstr "Задовго: щонайбільше %(max)d символів."
+
+msgid "Add with AI"
+msgstr "Додати з AI"
+
+msgid "What to send"
+msgstr "Що надіслати"
+
+msgid "Topic, e.g. kitchen or at the doctor"
+msgstr "Тема, напр. кухня або у лікаря"
+
+msgid "Paste a text: AI picks words worth learning"
+msgstr "Вставте текст: AI вибере слова, які варто вивчити"
+
+msgid "One word: AI fills in translation, grammar and examples"
+msgstr "Одне слово: AI заповнить переклад, граматику й приклади"
+
+msgid "The text is sent to an external AI service. Do not paste anything private."
+msgstr "Текст надсилається зовнішньому AI-сервісу. Не вставляйте нічого особистого."
+
+msgid "Generate"
+msgstr "Згенерувати"
+
+msgid "You used all AI requests for today. Come back tomorrow."
+msgstr "Ви використали всі AI-запити на сьогодні. Повертайтеся завтра."
+
+msgid "Recent requests"
+msgstr "Останні запити"
+
+#, python-format
+msgid "The free AI limit is reached. Trying again in %(when)s."
+msgstr "Безкоштовний ліміт AI вичерпано. Спробуємо знову через %(when)s."
+
+msgid "Waiting in line…"
+msgstr "Чекає в черзі…"
+
+#, python-format
+msgid "AI is working… %(seconds)s s"
+msgstr "AI працює… %(seconds)s с"
+
+msgid "Show words"
+msgstr "Показати слова"
+
+msgid "AI found no new words."
+msgstr "AI не знайшов нових слів."
+
+msgid "Something went wrong. Please try again later."
+msgstr "Щось пішло не так. Спробуйте пізніше."
+
+#, python-format
+msgid "%(counter)s AI request left today."
+msgid_plural "%(counter)s AI requests left today."
+msgstr[0] "Сьогодні залишився %(counter)s AI-запит."
+msgstr[1] "Сьогодні залишилось %(counter)s AI-запити."
+msgstr[2] "Сьогодні залишилось %(counter)s AI-запитів."
+
+#, python-format
+msgid "%(counter)s word added"
+msgid_plural "%(counter)s words added"
+msgstr[0] "додано %(counter)s слово"
+msgstr[1] "додано %(counter)s слова"
+msgstr[2] "додано %(counter)s слів"
+
+#, python-format
+msgid "%(counter)s word added."
+msgid_plural "%(counter)s words added."
+msgstr[0] "Додано %(counter)s слово."
+msgstr[1] "Додано %(counter)s слова."
+msgstr[2] "Додано %(counter)s слів."
