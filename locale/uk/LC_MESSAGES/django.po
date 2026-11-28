@@ -182,3 +182,54 @@ msgstr "Речення"
 # Django 6.1 has no Ukrainian translation for this yet.
 msgid "- Select an option -"
 msgstr "- Оберіть -"
+
+msgid "word → translation"
+msgstr "слово → переклад"
+
+msgid "translation → word"
+msgstr "переклад → слово"
+
+msgid "Again"
+msgstr "Знову"
+
+msgid "Hard"
+msgstr "Важко"
+
+msgid "Good"
+msgstr "Добре"
+
+msgid "Easy"
+msgstr "Легко"
+
+msgid "Review"
+msgstr "Повторення"
+
+#, python-format
+msgid "%(counter)s card left"
+msgid_plural "%(counter)s cards left"
+msgstr[0] "Залишилась %(counter)s картка"
+msgstr[1] "Залишилось %(counter)s картки"
+msgstr[2] "Залишилось %(counter)s карток"
+
+msgid "Show answer"
+msgstr "Показати відповідь"
+
+msgid "All done for now."
+msgstr "Поки що все."
+
+#, python-format
+msgid "Next card in %(when)s."
+msgstr "Наступна картка через %(when)s."
+
+msgid "Add words to start reviewing."
+msgstr "Додайте слова, щоб почати повторення."
+
+#, python-format
+msgid "%(counter)s card to review."
+msgid_plural "%(counter)s cards to review."
+msgstr[0] "%(counter)s картка до повторення."
+msgstr[1] "%(counter)s картки до повторення."
+msgstr[2] "%(counter)s карток до повторення."
+
+msgid "Start review"
+msgstr "Почати повторення"

@@ -1,3 +1,6 @@
+from datetime import UTC
+
+import fsrs
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Lower
@@ -79,6 +82,12 @@ class Word(models.Model):
     def __str__(self):
         return f"{self.article} {self.term}".strip()
 
+    def save(self, *args, **kwargs):
+        adding = self._state.adding
+        super().save(*args, **kwargs)
+        if adding:
+            Card.objects.bulk_create(Card(word=self, direction=d) for d in Card.Direction)
+
 
 class Example(models.Model):
     word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name="examples")
@@ -87,3 +96,70 @@ class Example(models.Model):
 
     def __str__(self):
         return self.text
+
+
+SCHEDULER = fsrs.Scheduler()
+
+
+class Card(models.Model):
+    """One side of a word to recall, scheduled by FSRS."""
+
+    class Direction(models.TextChoices):
+        FORWARD = "fwd", _("word → translation")
+        BACKWARD = "bwd", _("translation → word")
+
+    word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name="cards")
+    direction = models.CharField(max_length=3, choices=Direction.choices)
+    # FSRS state, mirrored from fsrs.Card.
+    state = models.PositiveSmallIntegerField(default=fsrs.State.Learning)
+    step = models.PositiveSmallIntegerField(null=True, default=0)
+    stability = models.FloatField(null=True)
+    difficulty = models.FloatField(null=True)
+    due = models.DateTimeField(auto_now_add=True, db_index=True)
+    last_review = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint("word", "direction", name="card_unique_direction"),
+        ]
+
+    def __str__(self):
+        return f"{self.word} ({self.direction})"
+
+    def to_fsrs(self):
+        return fsrs.Card(
+            card_id=self.pk,
+            state=fsrs.State(self.state),
+            step=self.step,
+            stability=self.stability,
+            difficulty=self.difficulty,
+            due=self.due.astimezone(UTC),
+            last_review=self.last_review and self.last_review.astimezone(UTC),
+        )
+
+    def preview(self, now):
+        """Due date for each rating, without saving anything."""
+        card = self.to_fsrs()
+        return {r: SCHEDULER.review_card(card, r, now)[0].due for r in fsrs.Rating}
+
+    def review(self, rating, now):
+        new, _log = SCHEDULER.review_card(self.to_fsrs(), fsrs.Rating(rating), now)
+        self.state, self.step = new.state, new.step
+        self.stability, self.difficulty = new.stability, new.difficulty
+        self.due, self.last_review = new.due, new.last_review
+        self.save()
+        return ReviewLog.objects.create(
+            user=self.word.user, card=self, rating=rating, reviewed_at=now
+        )
+
+
+class ReviewLog(models.Model):
+    """Every answer the user gave; streaks and stats are computed from it."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews"
+    )
+    # Kept when the word is deleted, so past activity still counts.
+    card = models.ForeignKey(Card, on_delete=models.SET_NULL, null=True, related_name="logs")
+    rating = models.PositiveSmallIntegerField(choices=[(r.value, r.name) for r in fsrs.Rating])
+    reviewed_at = models.DateTimeField(db_index=True)

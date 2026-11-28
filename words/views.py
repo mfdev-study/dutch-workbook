@@ -2,12 +2,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .forms import ExampleFormSet, WordForm
-from .models import Word
+from .models import Card, Word
 
 
 @login_required
@@ -56,3 +58,46 @@ def word_delete(request, pk):
     get_object_or_404(Word, pk=pk, user=request.user).delete()
     messages.success(request, _("Deleted."))
     return redirect("word_list")
+
+
+def due_cards(user, now):
+    return Card.objects.filter(word__user=user, word__language=user.learning_language, due__lte=now)
+
+
+@login_required
+def review(request):
+    now = timezone.now()
+    if request.method == "POST":
+        card = get_object_or_404(Card, pk=request.POST.get("card"), word__user=request.user)
+        rating = request.POST.get("rating")
+        if rating not in {"1", "2", "3", "4"}:
+            return HttpResponseBadRequest()
+        card.review(int(rating), now)
+        if not request.htmx:
+            return redirect("review")
+
+    due = due_cards(request.user, now)
+    # Word→translation first, so both sides of a new word are not shown back to back.
+    card = (
+        due.select_related("word")
+        .prefetch_related("word__examples")
+        .order_by("-direction", "due")
+        .first()
+    )
+    context = {"card": card, "due_count": due.count(), "now": now}
+    if card:
+        context["ratings"] = [
+            (rating.value, label, when)
+            for (rating, when), label in zip(
+                card.preview(now).items(),
+                [_("Again"), _("Hard"), _("Good"), _("Easy")],
+                strict=True,
+            )
+        ]
+    else:
+        upcoming = Card.objects.filter(
+            word__user=request.user, word__language=request.user.learning_language
+        )
+        context["next_due"] = upcoming.order_by("due").values_list("due", flat=True).first()
+    template = "words/_review.html" if request.htmx else "words/review.html"
+    return render(request, template, context)

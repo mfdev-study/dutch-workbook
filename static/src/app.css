@@ -3,6 +3,7 @@
 @source "../../**/templates";
 
 :root { color-scheme: dark; }
+[x-cloak] { display: none !important; }
 
 @layer components {
   .btn-primary {

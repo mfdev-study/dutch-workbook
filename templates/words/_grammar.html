@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if word.plural or word.past or word.perfect or word.gender or word.aspect_pair %}
+  <p class="mt-2 text-sm text-zinc-400">
+    {% if word.plural %}{% translate "plural" %}: {{ word.plural }}{% endif %}
+    {% if word.past %}{{ word.past }}{% endif %}{% if word.perfect %} · {{ word.perfect }}{% endif %}
+    {% if word.gender %}{{ word.get_gender_display }}{% endif %}
+    {% if word.aspect_pair %}{{ word.aspect_pair }}{% endif %}
+  </p>
+{% endif %}
