@@ -326,3 +326,63 @@ msgid_plural "%(counter)s words added."
 msgstr[0] "Додано %(counter)s слово."
 msgstr[1] "Додано %(counter)s слова."
 msgstr[2] "Додано %(counter)s слів."
+
+msgid "Plural nouns always take de."
+msgstr "Іменники в множині завжди мають de."
+
+msgid "People and professions usually take de."
+msgstr "Люди й професії зазвичай мають de."
+
+msgid "Diminutives ending in -je always take het."
+msgstr "Зменшувальні на -je завжди мають het."
+
+msgid "Nouns ending in -ing usually take de."
+msgstr "Іменники на -ing зазвичай мають de."
+
+msgid "Nouns ending in -heid always take de."
+msgstr "Іменники на -heid завжди мають de."
+
+msgid "quiz"
+msgstr "квіз"
+
+msgid "Pick the translation"
+msgstr "Обери переклад"
+
+msgid "Pick the word"
+msgstr "Обери слово"
+
+msgid "Correct!"
+msgstr "Правильно!"
+
+msgid "Not quite."
+msgstr "Не зовсім."
+
+msgid "Next"
+msgstr "Далі"
+
+msgid "Not enough words yet."
+msgstr "Поки замало слів."
+
+msgid "The quiz needs at least four words with different translations."
+msgstr "Для квізу потрібно щонайменше чотири слова з різними перекладами."
+
+msgid "From your words"
+msgstr "З твоїх слів"
+
+msgid "Common noun"
+msgstr "Поширений іменник"
+
+msgid "No rule for this one, just remember it."
+msgstr "Правила тут немає, просто запам'ятай."
+
+msgid "No nouns to practise yet."
+msgstr "Поки немає іменників для тренування."
+
+msgid "Quiz"
+msgstr "Квіз"
+
+msgid "de or het"
+msgstr "de чи het"
+
+msgid "Practice"
+msgstr "Тренування"

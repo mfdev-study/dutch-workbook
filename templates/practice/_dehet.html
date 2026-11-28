@@ -1,0 +1,41 @@
+{% load i18n %}
+<div id="dehet">
+  {% if item %}
+    {% with obj=item.obj %}
+      <form method="post" action="{% url 'dehet' %}" hx-post="{% url 'dehet' %}" hx-target="#dehet" hx-swap="outerHTML"
+            x-data @keydown.window="if ($event.target.closest('input, textarea, select')) return;
+                                    const b = $el.querySelector(`[value='${ {d: 'de', h: 'het'}[$event.key] }']`); if (b && !b.disabled) b.click()">
+        {% csrf_token %}
+        <input type="hidden" name="source" value="{{ item.source }}">
+        <input type="hidden" name="pk" value="{{ obj.pk }}">
+        <p class="text-sm text-zinc-500">{% if item.source == "word" %}{% translate "From your words" %}{% else %}{% translate "Common noun" %}{% endif %}</p>
+        <div class="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-5 py-10 text-center">
+          <p class="text-3xl font-semibold tracking-tight" lang="nl">
+            {% if chosen %}<span class="{% if correct %}text-emerald-300{% else %}text-red-300{% endif %}">{{ obj.article }}</span>{% else %}<span class="text-zinc-600">___</span>{% endif %}
+            {{ obj.term }}
+          </p>
+          {% if item.source == "word" %}<p class="mt-2 text-zinc-400">{{ obj.translation }}</p>{% endif %}
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <button name="choice" value="de" {% if chosen %}disabled{% endif %}
+                  class="btn-secondary text-lg {% if chosen and obj.article == 'de' %}border-emerald-500 bg-emerald-950 text-emerald-200{% elif chosen == 'de' %}border-red-500 bg-red-950 text-red-200{% elif chosen %}opacity-50{% endif %}">de</button>
+          <button name="choice" value="het" {% if chosen %}disabled{% endif %}
+                  class="btn-secondary text-lg {% if chosen and obj.article == 'het' %}border-emerald-500 bg-emerald-950 text-emerald-200{% elif chosen == 'het' %}border-red-500 bg-red-950 text-red-200{% elif chosen %}opacity-50{% endif %}">het</button>
+        </div>
+      </form>
+      {% if chosen %}
+        <div class="mt-4 text-center" role="status">
+          <p class="font-medium {% if correct %}text-emerald-300{% else %}text-red-300{% endif %}">
+            {% if correct %}{% translate "Correct!" %}{% else %}{% translate "Not quite." %}{% endif %}
+          </p>
+          <p class="mt-1 text-zinc-400">{% if rule_text %}{{ rule_text }}{% else %}{% translate "No rule for this one, just remember it." %}{% endif %}</p>
+        </div>
+        <button class="btn-primary mt-4 w-full" hx-get="{% url 'dehet' %}" hx-target="#dehet" hx-swap="outerHTML" autofocus>{% translate "Next" %}</button>
+      {% endif %}
+    {% endwith %}
+  {% else %}
+    <div class="rounded-2xl border border-zinc-800 px-5 py-10 text-center">
+      <p class="text-xl font-medium">{% translate "No nouns to practise yet." %}</p>
+    </div>
+  {% endif %}
+</div>

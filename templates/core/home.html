@@ -13,4 +13,9 @@
   {% else %}
     <p class="mt-2 text-zinc-400">{% translate "Nothing to review yet." %}</p>
   {% endif %}
+  <h2 class="mt-10 text-sm font-medium text-zinc-400">{% translate "Practice" %}</h2>
+  <div class="mt-3 grid grid-cols-2 gap-2">
+    <a href="{% url 'quiz' %}" class="btn-secondary">{% translate "Quiz" %}</a>
+    {% if user.learning_language == "nl" %}<a href="{% url 'dehet' %}" class="btn-secondary">{% translate "de or het" %}</a>{% endif %}
+  </div>
 {% endblock %}
