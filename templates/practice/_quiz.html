@@ -1,0 +1,45 @@
+{% load i18n %}
+<div id="quiz">
+  {% if word %}
+    <form method="post" action="{% url 'quiz' %}" hx-post="{% url 'quiz' %}" hx-target="#quiz" hx-swap="outerHTML"
+          x-data @keydown.window="if ($event.target.closest('input, textarea, select')) return;
+                                  const b = $el.querySelectorAll('[name=choice]')[$event.key - 1]; if (b && !b.disabled) b.click()">
+      {% csrf_token %}
+      <input type="hidden" name="word" value="{{ word.pk }}">
+      <input type="hidden" name="direction" value="{{ direction }}">
+      {% for option in options %}<input type="hidden" name="option" value="{{ option.pk }}">{% endfor %}
+      <p class="text-sm text-zinc-500">
+        {% if direction == "fwd" %}{% translate "Pick the translation" %}{% else %}{% translate "Pick the word" %}{% endif %}
+      </p>
+      <div class="mt-3 rounded-2xl border border-zinc-800 bg-zinc-900 px-5 py-10 text-center">
+        <p class="text-3xl font-semibold tracking-tight" lang="{% if direction == 'fwd' %}{{ word.language }}{% else %}{{ user.native_language }}{% endif %}">
+          {% if direction == "fwd" %}{% if word.article %}<span class="text-zinc-500">{{ word.article }}</span> {% endif %}{{ word.term }}{% else %}{{ word.translation }}{% endif %}
+        </p>
+      </div>
+      <div class="mt-4 grid gap-2">
+        {% for option in options %}
+          <button name="choice" value="{{ option.pk }}" {% if chosen %}disabled{% endif %}
+                  class="btn-secondary justify-start text-left
+                         {% if chosen and option == word %}border-emerald-500 bg-emerald-950 text-emerald-200
+                         {% elif option == chosen %}border-red-500 bg-red-950 text-red-200
+                         {% elif chosen %}opacity-50{% endif %}">
+            <span class="mr-3 text-sm text-zinc-500">{{ forloop.counter }}</span>
+            {% if direction == "fwd" %}{{ option.translation }}{% else %}{% if option.article %}{{ option.article }} {% endif %}{{ option.term }}{% endif %}
+          </button>
+        {% endfor %}
+      </div>
+    </form>
+    {% if chosen %}
+      <p class="mt-4 text-center font-medium {% if chosen == word %}text-emerald-300{% else %}text-red-300{% endif %}" role="status">
+        {% if chosen == word %}{% translate "Correct!" %}{% else %}{% translate "Not quite." %}{% endif %}
+      </p>
+      <button class="btn-primary mt-4 w-full" hx-get="{% url 'quiz' %}" hx-target="#quiz" hx-swap="outerHTML" autofocus>{% translate "Next" %}</button>
+    {% endif %}
+  {% else %}
+    <div class="rounded-2xl border border-zinc-800 px-5 py-10 text-center">
+      <p class="text-xl font-medium">{% translate "Not enough words yet." %}</p>
+      <p class="mt-2 text-zinc-400">{% translate "The quiz needs at least four words with different translations." %}</p>
+      <a href="{% url 'word_list' %}" class="btn-secondary mt-6">{% translate "Words" %}</a>
+    </div>
+  {% endif %}
+</div>

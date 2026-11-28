@@ -321,3 +321,63 @@ msgid "%(counter)s word added."
 msgid_plural "%(counter)s words added."
 msgstr[0] "%(counter)s woord toegevoegd."
 msgstr[1] "%(counter)s woorden toegevoegd."
+
+msgid "Plural nouns always take de."
+msgstr "Meervoudige zelfstandige naamwoorden krijgen altijd de."
+
+msgid "People and professions usually take de."
+msgstr "Personen en beroepen krijgen meestal de."
+
+msgid "Diminutives ending in -je always take het."
+msgstr "Verkleinwoorden op -je krijgen altijd het."
+
+msgid "Nouns ending in -ing usually take de."
+msgstr "Woorden op -ing krijgen meestal de."
+
+msgid "Nouns ending in -heid always take de."
+msgstr "Woorden op -heid krijgen altijd de."
+
+msgid "quiz"
+msgstr "quiz"
+
+msgid "Pick the translation"
+msgstr "Kies de vertaling"
+
+msgid "Pick the word"
+msgstr "Kies het woord"
+
+msgid "Correct!"
+msgstr "Goed zo!"
+
+msgid "Not quite."
+msgstr "Niet helemaal."
+
+msgid "Next"
+msgstr "Volgende"
+
+msgid "Not enough words yet."
+msgstr "Nog te weinig woorden."
+
+msgid "The quiz needs at least four words with different translations."
+msgstr "De quiz heeft minstens vier woorden met verschillende vertalingen nodig."
+
+msgid "From your words"
+msgstr "Uit je woorden"
+
+msgid "Common noun"
+msgstr "Veelgebruikt woord"
+
+msgid "No rule for this one, just remember it."
+msgstr "Hier geldt geen regel, gewoon onthouden."
+
+msgid "No nouns to practise yet."
+msgstr "Nog geen zelfstandige naamwoorden om te oefenen."
+
+msgid "Quiz"
+msgstr "Quiz"
+
+msgid "de or het"
+msgstr "de of het"
+
+msgid "Practice"
+msgstr "Oefenen"
