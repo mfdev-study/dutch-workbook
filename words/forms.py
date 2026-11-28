@@ -15,29 +15,46 @@ class WordForm(forms.ModelForm):
 
     class Meta:
         model = Word
-        fields = ["dutch", "translation", "part_of_speech", "article", "plural", "past", "perfect"]
+        fields = [
+            "term",
+            "translation",
+            "part_of_speech",
+            "article",
+            "plural",
+            "past",
+            "perfect",
+            "gender",
+            "aspect_pair",
+        ]
         widgets = {
             name: forms.TextInput(attrs={"class": "field", "autocomplete": "off"})
-            for name in ["dutch", "translation", "plural", "past", "perfect"]
+            for name in ["term", "translation", "plural", "past", "perfect", "aspect_pair"]
         } | {
-            "part_of_speech": forms.Select(attrs={"class": "field"}),
-            "article": forms.Select(attrs={"class": "field"}),
+            name: forms.Select(attrs={"class": "field"})
+            for name in ["part_of_speech", "article", "gender"]
         }
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        if not self.instance.pk:
+            self.instance.language = user.learning_language
+        # Only show the grammar fields of this word's language.
+        for language, by_pos in Word.GRAMMAR.items():
+            if language != self.instance.language:
+                for name in sum(by_pos.values(), []):
+                    del self.fields[name]
         if self.instance.pk:
             self.fields["tag_names"].initial = ", ".join(t.name for t in self.instance.tags.all())
 
-    def clean_dutch(self):
-        dutch = " ".join(self.cleaned_data["dutch"].split())
-        taken = Word.objects.filter(user=self.user, dutch__iexact=dutch).exclude(
-            pk=self.instance.pk
-        )
+    def clean_term(self):
+        term = " ".join(self.cleaned_data["term"].split())
+        taken = Word.objects.filter(
+            user=self.user, language=self.instance.language, term__iexact=term
+        ).exclude(pk=self.instance.pk)
         if taken.exists():
             raise forms.ValidationError(_("You already have this word."))
-        return dutch
+        return term
 
     def clean_tag_names(self):
         names = {}
@@ -63,10 +80,10 @@ class WordForm(forms.ModelForm):
 ExampleFormSet = forms.inlineformset_factory(
     Word,
     Example,
-    fields=["dutch", "translation"],
+    fields=["text", "translation"],
     extra=1,
     widgets={
-        "dutch": forms.TextInput(attrs={"class": "field", "autocomplete": "off"}),
+        "text": forms.TextInput(attrs={"class": "field", "autocomplete": "off"}),
         "translation": forms.TextInput(attrs={"class": "field", "autocomplete": "off"}),
     },
 )

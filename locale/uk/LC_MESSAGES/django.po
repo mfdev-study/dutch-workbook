@@ -16,6 +16,12 @@ msgstr "Англійська"
 msgid "native language"
 msgstr "рідна мова"
 
+msgid "I am learning"
+msgstr "Вивчаю"
+
+msgid "Pick a language other than the one you are learning."
+msgstr "Оберіть мову, відмінну від тієї, яку вивчаєте."
+
 msgid "time zone"
 msgstr "часовий пояс"
 
@@ -34,8 +40,8 @@ msgstr "Профіль"
 msgid "Sign in"
 msgstr "Вхід"
 
-msgid "Learn Dutch words with spaced repetition."
-msgstr "Вчіть нідерландські слова з інтервальним повторенням."
+msgid "Learn Dutch or Ukrainian words with spaced repetition."
+msgstr "Вчіть нідерландські або українські слова з інтервальним повторенням."
 
 msgid "Continue with Google"
 msgstr "Увійти через Google"
@@ -75,7 +81,7 @@ msgid "other"
 msgstr "інше"
 
 msgid "Dutch"
-msgstr "Нідерландською"
+msgstr "Нідерландська"
 
 msgid "translation"
 msgstr "переклад"
@@ -145,3 +151,34 @@ msgstr "Видалити це слово?"
 
 msgid "Delete"
 msgstr "Видалити"
+
+msgid "masculine"
+msgstr "чоловічий"
+
+msgid "feminine"
+msgstr "жіночий"
+
+msgid "neuter"
+msgstr "середній"
+
+msgid "gender"
+msgstr "рід"
+
+msgid "aspect pair"
+msgstr "видова пара"
+
+msgid "e.g. робити → зробити"
+msgstr "напр. робити → зробити"
+
+msgid "word"
+msgstr "слово"
+
+msgid "sentence"
+msgstr "речення"
+
+msgid "Sentence"
+msgstr "Речення"
+
+# Django 6.1 has no Ukrainian translation for this yet.
+msgid "- Select an option -"
+msgstr "- Оберіть -"

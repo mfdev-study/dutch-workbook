@@ -1,0 +1,184 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: nl\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Ukrainian"
+msgstr "Oekraïens"
+
+msgid "Russian"
+msgstr "Russisch"
+
+msgid "English"
+msgstr "Engels"
+
+msgid "native language"
+msgstr "moedertaal"
+
+msgid "I am learning"
+msgstr "Ik leer"
+
+msgid "Pick a language other than the one you are learning."
+msgstr "Kies een andere taal dan de taal die je leert."
+
+msgid "time zone"
+msgstr "tijdzone"
+
+msgid "Saved."
+msgstr "Opgeslagen."
+
+msgid "Main"
+msgstr "Hoofdnavigatie"
+
+msgid "Home"
+msgstr "Start"
+
+msgid "Profile"
+msgstr "Profiel"
+
+msgid "Sign in"
+msgstr "Inloggen"
+
+msgid "Learn Dutch or Ukrainian words with spaced repetition."
+msgstr "Leer Nederlandse of Oekraïense woorden met gespreide herhaling."
+
+msgid "Continue with Google"
+msgstr "Doorgaan met Google"
+
+#, python-format
+msgid "Hi, %(name)s"
+msgstr "Hoi, %(name)s"
+
+msgid "Nothing to review yet."
+msgstr "Nog niets om te herhalen."
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Interface language"
+msgstr "Taal van de interface"
+
+msgid "Change"
+msgstr "Wijzigen"
+
+msgid "Sign out"
+msgstr "Uitloggen"
+
+msgid "noun"
+msgstr "zelfstandig naamwoord"
+
+msgid "verb"
+msgstr "werkwoord"
+
+msgid "adjective"
+msgstr "bijvoeglijk naamwoord"
+
+msgid "adverb"
+msgstr "bijwoord"
+
+msgid "other"
+msgstr "overig"
+
+msgid "Dutch"
+msgstr "Nederlands"
+
+msgid "translation"
+msgstr "vertaling"
+
+msgid "Translation"
+msgstr "Vertaling"
+
+msgid "part of speech"
+msgstr "woordsoort"
+
+msgid "article"
+msgstr "lidwoord"
+
+msgid "plural"
+msgstr "meervoud"
+
+msgid "past tense"
+msgstr "imperfectum"
+
+msgid "perfect"
+msgstr "perfectum"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Comma separated"
+msgstr "Gescheiden door komma's"
+
+msgid "You already have this word."
+msgstr "Dit woord heb je al."
+
+msgid "Deleted."
+msgstr "Verwijderd."
+
+msgid "Words"
+msgstr "Woorden"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "All tags"
+msgstr "Alle tags"
+
+msgid "No words match."
+msgstr "Geen woorden gevonden."
+
+msgid "No words yet. Add your first one."
+msgstr "Nog geen woorden. Voeg je eerste toe."
+
+msgid "New word"
+msgstr "Nieuw woord"
+
+msgid "Examples"
+msgstr "Voorbeelden"
+
+msgid "Remove"
+msgstr "Weghalen"
+
+msgid "Delete this word?"
+msgstr "Dit woord verwijderen?"
+
+msgid "Delete"
+msgstr "Verwijderen"
+
+msgid "masculine"
+msgstr "mannelijk"
+
+msgid "feminine"
+msgstr "vrouwelijk"
+
+msgid "neuter"
+msgstr "onzijdig"
+
+msgid "gender"
+msgstr "geslacht"
+
+msgid "aspect pair"
+msgstr "aspectpaar"
+
+msgid "e.g. робити → зробити"
+msgstr "bijv. робити → зробити"
+
+msgid "word"
+msgstr "woord"
+
+msgid "sentence"
+msgstr "zin"
+
+msgid "Sentence"
+msgstr "Zin"
+
+# Django 6.1 has no Dutch translation for this yet.
+msgid "- Select an option -"
+msgstr "- Kies een optie -"
