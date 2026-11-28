@@ -58,20 +58,35 @@ class Command(BaseCommand):
             metavar="USERNAME=LANG",
             help="native language per user (uk/en/ru); default uk",
         )
+        parser.add_argument("--skip", action="append", default=[], metavar="USERNAME")
+        parser.add_argument(
+            "--merge",
+            action="append",
+            default=[],
+            metavar="FROM=INTO",
+            help="move cards, favorites and active days of FROM into user INTO",
+        )
 
-    def handle(self, path, native, **options):
+    def handle(self, path, native, skip, merge, **options):
         natives = dict(item.split("=", 1) for item in native)
         if bad := set(natives.values()) - set(SOURCES.values()):
             raise CommandError(f"Unknown language: {', '.join(bad)}")
+        merges = dict(item.split("=", 1) for item in merge)
         db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
         db.row_factory = sqlite3.Row
+        ids = dict(db.execute("SELECT username, id FROM accounts_customuser"))
+        if missing := (set(merges) | set(merges.values()) | set(skip)) - set(ids):
+            raise CommandError(f"Unknown v1 user: {', '.join(sorted(missing))}")
+        skipped = SKIP_USERS | set(skip) | set(merges)
         with transaction.atomic():
             for row in db.execute("SELECT * FROM accounts_customuser ORDER BY id"):
-                if row["username"] not in SKIP_USERS:
-                    self.import_user(db, row, natives.get(row["username"], Language.UK))
+                if row["username"] not in skipped:
+                    extra = [ids[src] for src, dst in merges.items() if dst == row["username"]]
+                    native_lang = natives.get(row["username"], Language.UK)
+                    self.import_user(db, row, native_lang, [row["id"], *extra])
             self.import_dehet(db)
 
-    def import_user(self, db, row, native):
+    def import_user(self, db, row, native, old_ids):
         if User.objects.filter(username=row["username"]).exists():
             raise CommandError(f"User {row['username']} already exists in v2; nothing imported.")
         user = User(
@@ -89,6 +104,7 @@ class Command(BaseCommand):
         user.set_unusable_password()  # v2 is Google-only
         user.save()
         old = row["id"]
+        marks = ",".join("?" * len(old_ids))
         for r in db.execute("SELECT * FROM account_emailaddress WHERE user_id = ?", [old]):
             EmailAddress.objects.create(
                 user=user, email=r["email"], verified=r["verified"], primary=r["primary"]
@@ -104,13 +120,16 @@ class Command(BaseCommand):
             for r in db.execute(
                 "SELECT ww.word_id FROM words_wordlist_words ww"
                 " JOIN words_wordlist l ON l.id = ww.wordlist_id"
-                " WHERE l.user_id = ? AND l.list_type = 'FAV'",
-                [old],
+                f" WHERE l.user_id IN ({marks}) AND l.list_type = 'FAV'",
+                old_ids,
             )
         }
         cards = {
             r["word_id"]: r
-            for r in db.execute("SELECT * FROM words_flashcard WHERE user_id = ?", [old])
+            for r in db.execute(
+                f"SELECT * FROM words_flashcard WHERE user_id IN ({marks}) ORDER BY last_reviewed",
+                old_ids,
+            )
         }
         examples = defaultdict(list)
         for r in db.execute("SELECT word_id, text, translation FROM words_example ORDER BY id"):
@@ -169,9 +188,9 @@ class Command(BaseCommand):
 
         tz = ZoneInfo(user.timezone)
         days = db.execute(
-            "SELECT date FROM progress_dailyactivity WHERE user_id = ?"
+            f"SELECT DISTINCT date FROM progress_dailyactivity WHERE user_id IN ({marks})"
             " AND words_reviewed + quizzes_completed + total_answers + new_words > 0",
-            [old],
+            old_ids,
         )
         ReviewLog.objects.bulk_create(
             ReviewLog(
