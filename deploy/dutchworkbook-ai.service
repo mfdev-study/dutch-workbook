@@ -1,7 +1,8 @@
 # AI worker. Runs as its own user, without access to the database or .env.
 # One-time setup on the server:
-#   useradd --create-home --shell /usr/sbin/nologin dutchai
-#   sudo -u dutchai sh -c 'curl -fsSL https://opencode.ai/install | bash'
+#   useradd --system --create-home --home-dir /home/dutchai --shell /bin/bash dutchai
+#   sudo -u dutchai -H bash -c 'cd ~ && curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path'
+#   /etc/dutchai.env (root:dutchai, 640): GOOGLE_GENERATIVE_AI_API_KEY=<free AI Studio key>
 [Unit]
 Description=Dutch Workbook AI worker (opencode)
 After=network.target
@@ -10,7 +11,8 @@ After=network.target
 User=dutchai
 Group=dutchai
 StateDirectory=dutchai
-Environment=AI_MODEL=opencode/big-pickle
+Environment=AI_MODEL=google/gemini-flash-latest
+EnvironmentFile=/etc/dutchai.env
 Environment=AI_OPENCODE=/home/dutchai/.opencode/bin/opencode
 Environment=AI_WORKDIR=/var/lib/dutchai/work
 ExecStart=/usr/bin/python3 /opt/dutchworkbook/aiworker/server.py

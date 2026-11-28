@@ -197,3 +197,9 @@ def test_worker_reports_free_limit(monkeypatch):
     error = {"type": "error", "error": {"type": "provider.free-limit", "retryAfterMs": 4653000}}
     monkeypatch.setattr(server, "opencode_events", lambda prompt: iter([error]))
     assert list(server.run("x"))[-1] == {"event": "limit", "retry_after": 4653}
+
+
+def test_worker_treats_any_429_as_limit(monkeypatch):
+    error = {"type": "error", "error": {"type": "provider.rate-limit", "status": 429}}
+    monkeypatch.setattr(server, "opencode_events", lambda prompt: iter([error]))
+    assert list(server.run("x"))[-1] == {"event": "limit", "retry_after": 0}
