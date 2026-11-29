@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@source "../../templates";
-@source "../../**/templates";
+@source "../templates";
+@source "../**/templates";
 
 :root { color-scheme: dark; }
 [x-cloak] { display: none !important; }
