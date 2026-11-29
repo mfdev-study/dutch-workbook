@@ -103,6 +103,7 @@ class Command(BaseCommand):
                 self.stdout.write(f"  batch {done}: {filled}/{len(chunk)} filled")
 
     def ask(self, prompt, by_term):
+        failures = 0
         while True:
             filled = 0
             try:
@@ -125,4 +126,7 @@ class Command(BaseCommand):
                     return filled
             except (OSError, ValueError) as error:
                 self.stderr.write(f"  worker failed: {error}")
-                return filled
+                failures += 1
+                if failures >= 3:
+                    return filled
+                time.sleep(30)  # worker restarts on deploy
