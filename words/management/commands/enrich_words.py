@@ -4,7 +4,6 @@ Only empty fields are filled; nothing the user typed is overwritten. Each unique
 asked once per native language and the answer is applied to every user's copy.
 """
 
-import json
 import time
 from collections import defaultdict
 
@@ -13,7 +12,7 @@ from django.db import transaction
 from django.db.models import Count, Q
 
 from accounts.models import Language
-from words.ai import LANGUAGE_NAMES, parse_line, stream
+from words.ai import LANGUAGE_NAMES, get_tag, parse_line, stream
 from words.models import Example, Tag, Word
 
 FAVORITE = "favorite"
@@ -53,7 +52,7 @@ def build_prompt(terms, native, tags):
     )
 
 
-def apply(words, fields, tag_name):
+def apply(words, fields):
     for word in words:
         with transaction.atomic():
             if word.part_of_speech in ("", "other") and fields["part_of_speech"]:
@@ -64,9 +63,8 @@ def apply(words, fields, tag_name):
             word.save()
             if not word.n_examples and fields["examples"]:
                 Example.objects.create(word=word, **fields["examples"][0])
-            if not word.n_topics and tag_name:
-                tag = word.user.tags.filter(name__iexact=tag_name).first()
-                word.tags.add(tag or Tag.objects.create(user=word.user, name=tag_name))
+            if not word.n_topics and fields["tag"]:
+                word.tags.add(get_tag(word.user, fields["tag"]))
 
 
 class Command(BaseCommand):
@@ -121,8 +119,7 @@ class Command(BaseCommand):
                     fields = parse_line(event.get("text", ""), Language.NL)
                     if not fields or fields["term"].lower() not in by_term:
                         continue
-                    tag = " ".join(str(json.loads(event["text"]).get("tag", "")).split())
-                    apply(by_term.pop(fields["term"].lower()), fields, tag.lower()[:40])
+                    apply(by_term.pop(fields["term"].lower()), fields)
                     filled += 1
                 else:
                     return filled

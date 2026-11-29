@@ -104,6 +104,14 @@ def test_process_saves_words_one_by_one(ann, monkeypatch):
 
 
 @pytest.mark.django_db
+def test_text_job_words_get_the_ai_topic_tag(ann, monkeypatch):
+    fake_stream(monkeypatch, line(tag="Home"), line(term="kabinet", tag="politics"))
+    ai.process(job_for(ann, kind=Job.Kind.TEXT, input="Het huis. Het kabinet."))
+    assert list(ann.words.get(term="huis").tags.values_list("name", flat=True)) == ["home"]
+    assert list(ann.words.get(term="kabinet").tags.values_list("name", flat=True)) == ["politics"]
+
+
+@pytest.mark.django_db
 def test_process_stops_at_requested_count(ann, monkeypatch):
     job = job_for(ann, count=1)
     fake_stream(monkeypatch, line(), line(term="tafel"))

@@ -67,6 +67,7 @@ def build_prompt(job, known_terms):
         f'"translation": short translation in {native}. '
         '"part_of_speech": one of "noun", "verb", "adj", "adv", "other". '
         + GRAMMAR_HELP[job.language]
+        + ' "tag": one short English topic in lower case, e.g. "food" or "politics".'
         + f' "examples": a list of 1 or 2 objects {{"text": short sentence in {target}, '
         f'"translation": the sentence in {native}}}.',
     ]
@@ -105,6 +106,7 @@ def parse_line(line, language):
         for ex in (examples if isinstance(examples, list) else [])[:3]
         if isinstance(ex, dict) and _text(ex.get("text"), 300)
     ]
+    word["tag"] = " ".join(_text(data.get("tag"), 40).lower().split())
     return word
 
 
@@ -122,12 +124,14 @@ def stream(prompt):
 
 def save_word(job, fields, model, tag):
     examples = fields.pop("examples")
+    tag_name = fields.pop("tag")
     try:
         with transaction.atomic():
             word = Word.objects.create(
                 user=job.user, language=job.language, ai_model=model, **fields
             )
             Example.objects.bulk_create(Example(word=word, **ex) for ex in examples)
+            tag = tag or (tag_name and get_tag(job.user, tag_name))
             if tag:
                 word.tags.add(tag)
     except IntegrityError:  # the user already has this word
@@ -135,12 +139,14 @@ def save_word(job, fields, model, tag):
     return True
 
 
+def get_tag(user, name):
+    return user.tags.filter(name__iexact=name).first() or Tag.objects.create(user=user, name=name)
+
+
 def topic_tag(job):
     if job.kind != Job.Kind.TOPIC:
         return None
-    name = " ".join(job.input.split())[:40]
-    tag = job.user.tags.filter(name__iexact=name).first()
-    return tag or Tag.objects.create(user=job.user, name=name)
+    return get_tag(job.user, " ".join(job.input.split())[:40])
 
 
 def process(job):
