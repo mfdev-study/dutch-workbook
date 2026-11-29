@@ -11,7 +11,7 @@ urlpatterns = [
     path("review/", word_views.review, name="review"),
     path("practice/", include("practice.urls")),
     path("profile/", account_views.profile, name="profile"),
-    path("accounts/", include("allauth.urls")),
+    path("auth/", include("allauth.urls")),  # v1 path, registered in Google Console
     path("i18n/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
 ]

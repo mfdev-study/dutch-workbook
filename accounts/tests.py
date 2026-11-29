@@ -21,7 +21,7 @@ def test_login_page_has_no_password_form(client):
 @pytest.mark.django_db
 def test_google_login_rejects_get(client):
     # GET must not start OAuth (login CSRF); only the POST form may.
-    response = client.get("/accounts/google/login/")
+    response = client.get("/auth/google/login/")
     assert response.status_code != 302
 
 
@@ -86,3 +86,10 @@ def test_new_user_language_pair_follows_interface_language(rf, ui, learning, nat
     with translation.override(ui):
         user = SocialAccountAdapter().populate_user(rf.get("/"), login, {"email": "a@b.nl"})
     assert (user.learning_language, user.native_language) == (learning, native)
+
+
+def test_google_callback_matches_console():
+    # Google Console has this redirect URI registered; changing it breaks login.
+    from django.urls import reverse
+
+    assert reverse("google_callback") == "/auth/google/login/callback/"
